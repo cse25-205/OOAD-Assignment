@@ -35,15 +35,24 @@ Run with `mvn clean test`. The same result was obtained in IntelliJ IDEA on Wind
 | IT15 | Run interest twice for one month, then next month | 0.50 and 50.00 once; second run credits nothing; Cheque none | FR11, FR14 | Pass |
 | IT16 | Load sample data twice, log in as sample user | 10 customers, 17 accounts, loaded once | Brief: sample records | Pass |
 
-## Results
-
-```
-Tests run: 17, Failures: 0, Errors: 0, Skipped: 0
-BUILD SUCCESS
-```
-
 16 integration tests (IT01 to IT16) plus 1 test (`ModelSmokeJUnitTest`) that runs the 26 model checks.
 All passed. No defects were found in this test round.
+
+
+## Evidence
+
+*Figure 1: The `customer` table, queried with the H2 Shell after the application loaded its sample data. It shows 10 customers (7 individuals and 3 organisations). `SampleDataLoader` inserts them automatically the first time the application starts with an empty database, which meets the requirement of 10 sample records.*
+
+![Customers in the database](images/customers-query.png)
+
+
+*Figure 2: The `account` table joined to `customer`, showing each customer's accounts and current balances. The balances are the live values stored in the database. Each account belongs to exactly one customer, and customers can hold several accounts, including more than one of the same type.*
+
+![Accounts in the database](images/accounts-query.png)
+
+
+*Figure 3: Output of `mvn clean test`: 17 tests run, 0 failures, BUILD SUCCESS. These cover the controllers, the model and the database layer working together.*
+![Tests passing](images/tests-passing.png)
 
 ## Observations and limitations
 
