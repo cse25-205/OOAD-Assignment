@@ -10,10 +10,8 @@ import java.time.YearMonth;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Data access for the interest_payment table. One row per account and month (UNIQUE constraint). */
 public class InterestPaymentDAO {
 
-    /** Insert or update the row for this account and month. Joins an existing database transaction. */
     public void save(Connection conn, InterestPayment p) throws SQLException {
         String sql = "MERGE INTO interest_payment (payment_id, account_number, period, amount, status, transaction_id) "
                 + "KEY (account_number, period) VALUES (?,?,?,?,?,?)";
@@ -35,7 +33,6 @@ public class InterestPaymentDAO {
         });
     }
 
-    /** The months for which this account has already been paid interest. */
     Set<YearMonth> creditedPeriods(Connection conn, String accountNumber) throws SQLException {
         Set<YearMonth> periods = new HashSet<>();
         String sql = "SELECT period FROM interest_payment WHERE account_number=? AND status=?";
@@ -51,7 +48,6 @@ public class InterestPaymentDAO {
         return periods;
     }
 
-    /** @return the stored status for this account and month, or null if there is no payment yet */
     public PaymentStatus statusOf(String accountNumber, YearMonth period) {
         return Database.execute(conn -> {
             String sql = "SELECT status FROM interest_payment WHERE account_number=? AND period=?";
