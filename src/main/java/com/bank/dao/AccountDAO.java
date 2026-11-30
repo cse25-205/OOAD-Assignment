@@ -20,10 +20,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * CRUD for accounts. A loaded account is rebuilt with its full history and its credited interest months
- * (Account.restoreState). Balance changes and their records are saved in ONE database transaction.
- */
 public class AccountDAO {
     private final CustomerDAO customerDAO;
     private final TransactionDAO transactionDAO;
@@ -38,7 +34,6 @@ public class AccountDAO {
     private record Loaded(String number, String type, String customerId, String branch, BigDecimal balance,
                           List<Transaction> history, Set<YearMonth> creditedPeriods) { }
 
-    /** Saves a new account and any transactions it already holds (e.g. the opening deposit). */
     public void insert(Account a) {
         Database.execute(conn -> {
             String sql = "INSERT INTO account (account_number, account_type, branch, balance, customer_id) VALUES (?,?,?,?,?)";
@@ -65,7 +60,6 @@ public class AccountDAO {
         return build(rows.get(0), customerDAO.findById(rows.get(0).customerId()));
     }
 
-    /** Loads the customer's accounts. Each account is also registered with the customer the first time it is seen. */
     public List<Account> findByCustomer(Customer owner) {
         List<Loaded> rows = Database.execute(conn -> query(conn, "WHERE customer_id=?", owner.getCustomerId()));
         List<Account> accounts = new ArrayList<>();
@@ -90,7 +84,6 @@ public class AccountDAO {
         return accounts;
     }
 
-    /** Updates branch and balance of an existing account. */
     public void update(Account a) {
         Database.execute(conn -> {
             try (PreparedStatement ps = conn.prepareStatement("UPDATE account SET branch=?, balance=? WHERE account_number=?")) {
@@ -103,7 +96,6 @@ public class AccountDAO {
         });
     }
 
-    /** Atomically saves the new balance and the transaction (a deposit or withdrawal). */
     public void applyTransaction(Account a, Transaction t) {
         Database.execute(conn -> {
             updateBalance(conn, a);
@@ -112,7 +104,6 @@ public class AccountDAO {
         });
     }
 
-    /** Atomically saves the new balance, the INTEREST transaction and the CREDITED payment record. */
     public void applyInterest(Account a, InterestPayment payment) {
         Database.execute(conn -> {
             updateBalance(conn, a);
