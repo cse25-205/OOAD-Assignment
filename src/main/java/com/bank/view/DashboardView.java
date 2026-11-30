@@ -27,10 +27,6 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
-/**
- * Boundary class for the logged-in customer: accounts, deposit/withdraw, open account, history, interest.
- * It only displays data and forwards input to the controllers; every rule is enforced there.
- */
 public class DashboardView extends BorderPane {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
