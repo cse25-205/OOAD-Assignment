@@ -11,23 +11,19 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Owns the JDBC connection settings and the schema. Every DAO call runs through execute(). */
 public final class Database {
-    /** File-based H2 database stored in ./data so records survive application restarts. */
     public static final String DEFAULT_URL = "jdbc:h2:./data/bank";
 
     private static String url = DEFAULT_URL;
 
     private Database() { }
 
-    /** Points the application at a different database (tests use an in-memory one). */
     public static void configure(String jdbcUrl) { url = jdbcUrl; }
 
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(url, "sa", "");
     }
 
-    /** Creates the tables from src/main/resources/schema.sql (safe to run on every start-up). */
     public static void init() {
         List<String> statements = readSchema();
         execute(conn -> {
@@ -63,7 +59,6 @@ public final class Database {
         }
     }
 
-    /** Wipes everything and recreates the schema (used by tests). */
     public static void reset() {
         execute(conn -> {
             try (Statement st = conn.createStatement()) {
@@ -79,7 +74,6 @@ public final class Database {
         T apply(Connection connection) throws SQLException;
     }
 
-    /** Runs the work in ONE transaction: it commits fully or rolls back fully (atomic). */
     public static <T> T execute(SqlWork<T> work) {
         try (Connection conn = getConnection()) {
             conn.setAutoCommit(false);
