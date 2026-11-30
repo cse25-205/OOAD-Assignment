@@ -10,10 +10,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Data access for the bank_transaction table. */
 public class TransactionDAO {
 
-    /** Joins an existing database transaction so the balance and its history are saved together. */
     public void insert(Connection conn, String accountNumber, Transaction t) throws SQLException {
         String sql = "INSERT INTO bank_transaction (transaction_id, account_number, type, amount, "
                 + "transaction_date, balance_after, reference) VALUES (?,?,?,?,?,?,?)";
@@ -29,12 +27,10 @@ public class TransactionDAO {
         }
     }
 
-    /** Newest first, for the history screen. */
     public List<Transaction> findByAccount(String accountNumber) {
         return Database.execute(conn -> load(conn, accountNumber, "DESC"));
     }
 
-    /** Oldest first, used when an account is rebuilt from the database. */
     List<Transaction> loadOldestFirst(Connection conn, String accountNumber) throws SQLException {
         return load(conn, accountNumber, "ASC");
     }
